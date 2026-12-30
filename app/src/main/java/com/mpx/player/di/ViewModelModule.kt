@@ -1,11 +1,9 @@
 package com.mpx.player.di
 
 import com.mpx.player.playback.PlaybackStateSource
-import com.mpx.player.playback.StreamPlayer
 import com.mpx.player.ui.screens.local.LocalViewModel
 import com.mpx.player.ui.screens.me.MeViewModel
 import com.mpx.player.ui.screens.music.MusicViewModel
-import com.mpx.player.ui.screens.network.NetworkViewModel
 import com.mpx.player.ui.screens.player.PlayerViewModel
 import com.mpx.player.ui.screens.settings.SettingsViewModel
 import org.koin.core.module.dsl.viewModel
@@ -50,10 +48,6 @@ import org.koin.dsl.module
  * [appModule] singles, plus named `savedStateHandle = get()` so search
  * and history paging states survive dock-tab switches (#255, #326).
  *
- * Phase 2d adds [NetworkViewModel] the same way: its constructor
- * takes [com.mpx.player.playback.StreamPlayer], resolved from the
- * [PlaybackCoordinator] single, which implements that interface too.
- *
  * Phase 2e registers [MeViewModel], which serves MeScreen,
  * HistoryScreen, and PlaylistsScreen. Both of its constructor
  * dependencies are interfaces with [appModule] singles
@@ -80,7 +74,6 @@ val viewModelModule = module {
         LocalViewModel(get(), get(), get(), hasPermission, savedStateHandle = get())
     }
     viewModel { MusicViewModel(get(), get(), get(), savedStateHandle = get()) }
-    viewModel { NetworkViewModel(get<StreamPlayer>()) }
     viewModel { MeViewModel(get(), get()) }
     viewModel { SettingsViewModel(get(), get(), get()) }
 }

@@ -89,8 +89,6 @@ fun MpxApp(
     openPlayerRequested: Boolean = false,
     onResetOpenPlayer: (() -> Unit)? = null,
     onLaunchPlayerActivity: (fromMiniPlayer: Boolean) -> Unit = {},
-    sharedNetworkUrl: String? = null,
-    onSharedNetworkUrlConsumed: (() -> Unit)? = null,
     onAudioSheetExpandedChanged: ((Boolean) -> Unit)? = null,
 ) {
     val navController = rememberNavController()
@@ -149,11 +147,6 @@ fun MpxApp(
         }
     }
 
-    LaunchedEffect(sharedNetworkUrl) {
-        if (sharedNetworkUrl != null) {
-            navigateToTab(Screen.Network.route)
-        }
-    }
 
     var pendingUpdate by remember { mutableStateOf<AppUpdateChecker.Release?>(null) }
     LaunchedEffect(Unit) {
@@ -179,14 +172,14 @@ fun MpxApp(
     val visibleTabOrder = remember(visibleTabs) { visibleTabs.map { it.route } }
     val showDock = currentDestination?.route in allTabRoutes
 
-    LaunchedEffect(currentDestination?.route, sharedNetworkUrl) {
+    LaunchedEffect(currentDestination?.route) {
         val reloaded = settingsRepository.load()
         if (reloaded != currentSettings) {
             currentSettings = reloaded
         }
         val latestVisibleOrder = visibleNavigationTabs(reloaded).map { it.route }
         val route = currentDestination?.route ?: return@LaunchedEffect
-        if (route in allTabRoutes && route !in latestVisibleOrder && sharedNetworkUrl == null) {
+        if (route in allTabRoutes && route !in latestVisibleOrder) {
             navigateToTab(latestVisibleOrder.first())
         } else if (route in latestVisibleOrder && reloaded.lastTabRoute != route) {
             settingsRepository.save(reloaded.copy(lastTabRoute = route), commit = false)
@@ -315,8 +308,6 @@ fun MpxApp(
                                 playbackCoordinator = playbackCoordinator,
                                 currentLanguage = appearanceSettings.appLanguage,
                                 appearanceCallbacks = appearanceCallbacks,
-                                sharedNetworkUrl = sharedNetworkUrl,
-                                onSharedNetworkUrlConsumed = onSharedNetworkUrlConsumed,
                                 onOpenPlayer = { openActivePlayer(fromMiniPlayer = false) },
                                 onNavigateToTab = ::navigateToTab,
                                 onLocalSearchPageChanged = { isLocalSearchOpen = it },

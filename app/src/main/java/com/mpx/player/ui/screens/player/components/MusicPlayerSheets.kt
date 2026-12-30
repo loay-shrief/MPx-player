@@ -73,7 +73,6 @@ import com.mpx.player.ui.theme.MpxShapes
 import com.mpx.player.ui.theme.MpxTheme
 import com.mpx.player.ui.theme.rememberReducedMotion
 import com.mpx.player.util.LyricsProvider
-import com.mpx.player.util.LyricsSource
 import com.mpx.player.util.ThumbnailLoader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -163,7 +162,6 @@ internal fun MusicLyricsBottomSheet(
     val cacheKey = "${item.id}_${item.uri}"
     var lyricsResult by remember(cacheKey) { mutableStateOf(LyricsProvider.getCached(cacheKey)) }
     var isLoadingLyrics by remember(cacheKey) { mutableStateOf(lyricsResult == null) }
-    var onlineTried by remember(cacheKey) { mutableStateOf(false) }
 
     LaunchedEffect(cacheKey) {
         if (lyricsResult == null) {
@@ -219,13 +217,7 @@ internal fun MusicLyricsBottomSheet(
                             .padding(horizontal = 10.dp, vertical = 4.dp),
                     ) {
                         Text(
-                            text = stringResource(
-                                if (res.source == LyricsSource.LOCAL_LRC) {
-                                    R.string.music_lyrics_source_local
-                                } else {
-                                    R.string.music_lyrics_source_online
-                                },
-                            ),
+                            text = stringResource(R.string.music_lyrics_source_local),
                             color = MpxTheme.colors.primary,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -268,33 +260,6 @@ internal fun MusicLyricsBottomSheet(
                                 color = MpxTheme.colors.textSecondary,
                                 style = MaterialTheme.typography.bodyMedium,
                             )
-                            if (!onlineTried) {
-                                Spacer(Modifier.height(14.dp))
-                                Button(
-                                    onClick = {
-                                        onlineTried = true
-                                        isLoadingLyrics = true
-                                        lyricsScope.launch {
-                                            lyricsResult = withContext(Dispatchers.IO) {
-                                                LyricsProvider.fetchOnlineLyrics(
-                                                    trackTitle = item.title,
-                                                    artistName = item.subtitle,
-                                                    durationMs = durationMs,
-                                                    cacheKey = cacheKey,
-                                                )
-                                            }
-                                            isLoadingLyrics = false
-                                        }
-                                    },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = MpxTheme.colors.primary,
-                                        contentColor = MpxTheme.colors.onPrimary,
-                                    ),
-                                    shape = RoundedCornerShape(18.dp),
-                                ) {
-                                    Text(text = stringResource(R.string.music_lyrics_online_button))
-                                }
-                            }
                         }
                     }
                 }

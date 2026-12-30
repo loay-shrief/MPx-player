@@ -72,7 +72,7 @@ class PlaybackCoordinator(
     playbackQueue: PlaybackQueue? = null,
     engineEventTranslator: EngineEventTranslator? = null,
     stateStore: PlaybackStateStore? = null,
-) : PlaybackStateSource, StreamPlayer, SleepTimerHost, PositionSink {
+) : PlaybackStateSource, SleepTimerHost, PositionSink {
 
     val stateStore: PlaybackStateStore = stateStore ?: PlaybackStateStore(
         initialDecoderMode = initialDecoderMode,
@@ -235,44 +235,7 @@ class PlaybackCoordinator(
         playQueue(listOf(media), startIndex = 0, autoPlay = true, forceResume = resumeMs > 0L)
     }
 
-    override fun playStream(url: String) {
-        val streamTitle = url.substringAfterLast("/").substringBefore("?").ifBlank { "Network Stream" }
-        playQueue(
-            listOf(
-                PlayableMedia(
-                    id = "stream_${System.currentTimeMillis()}",
-                    title = streamTitle,
-                    subtitle = url,
-                    uri = url,
-                    isVideo = true,
-                    durationMs = 0L,
-                ),
-            ),
-        )
-    }
 
-    override fun playResolvedStream(
-        title: String,
-        subtitle: String,
-        videoUrl: String,
-        audioUrl: String?,
-        isVideo: Boolean,
-        durationMs: Long,
-    ) {
-        playQueue(
-            listOf(
-                PlayableMedia(
-                    id = "stream_${System.currentTimeMillis()}",
-                    title = title.ifBlank { "Network Stream" },
-                    subtitle = subtitle,
-                    uri = videoUrl,
-                    isVideo = isVideo,
-                    durationMs = durationMs,
-                    audioUri = audioUrl,
-                ),
-            ),
-        )
-    }
 
     fun playQueue(
         items: List<PlayableMedia>,

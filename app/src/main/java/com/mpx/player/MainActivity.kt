@@ -23,7 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import com.mpx.player.domain.settings.AppSettings
 import com.mpx.player.domain.settings.AppSettingsRepository
-import com.mpx.player.network.SharedLink
 import com.mpx.player.playback.PlaybackCoordinator
 import com.mpx.player.playback.PlaybackService
 import com.mpx.player.ui.ActivityResultHandler
@@ -49,10 +48,6 @@ class MainActivity : ComponentActivity() {
     private var currentSettings by mutableStateOf(AppSettings())
     private var openPlayerOnStart by mutableStateOf(false)
     // Issue #416: a link shared to the app — the URL pre-fills the
-    // Network tab's field. Same pattern as the player-open flag
-    // above: set from the intent (onCreate and onNewIntent), read
-    // by MpxApp, cleared once the Network screen consumes it.
-    private var sharedNetworkUrlOnStart by mutableStateOf<String?>(null)
     // Issue #248: bumps on every handled configuration change (see
     // onConfigurationChanged below). The setContent remembers for the
     // localized context/config are keyed on it, so a dark-mode toggle,
@@ -181,16 +176,8 @@ class MainActivity : ComponentActivity() {
             // Transparent scrims, so the app background shows through
             // edge to edge; the Scaffold owns the insets, so the layout
             // does not move.
-            val systemIsDark = when (liveSystemUiMode and Configuration.UI_MODE_NIGHT_MASK) {
-                Configuration.UI_MODE_NIGHT_YES -> true
-                Configuration.UI_MODE_NIGHT_NO -> false
-                else -> isSystemInDarkTheme()
-            }
-            val isDarkTheme = when (currentSettings.appTheme) {
-                "Light" -> false
-                "Dark", "Midnight", "Classic" -> true
-                else -> systemIsDark
-            }
+            // Black-only build: the light theme was removed, so the UI is always dark.
+            val isDarkTheme = true
             val useDarkBars = isAudioSheetExpanded || isDarkTheme
             LaunchedEffect(useDarkBars) {
                 enableEdgeToEdge(
@@ -219,8 +206,6 @@ class MainActivity : ComponentActivity() {
                         onLaunchPlayerActivity = { fromMiniPlayer ->
                             launchPlayerActivity(fromMiniPlayer)
                         },
-                        sharedNetworkUrl = sharedNetworkUrlOnStart,
-                        onSharedNetworkUrlConsumed = { sharedNetworkUrlOnStart = null },
                         onAudioSheetExpandedChanged = { expanded ->
                             isAudioSheetExpanded = expanded
                         },
@@ -241,18 +226,6 @@ class MainActivity : ComponentActivity() {
             intent?.action == PlaybackService.ACTION_OPEN_PLAYER
         ) {
             openPlayerOnStart = true
-        }
-        // Issue #416: a link shared to the app (ACTION_SEND text or
-        // ACTION_VIEW http/https). No link in the shared text -> the
-        // app just opens normally, with a toast saying so (Seal's
-        // share-fail toast). The Network tab takes the URL (#435).
-        if (intent?.action == Intent.ACTION_SEND || intent?.action == Intent.ACTION_VIEW) {
-            val sharedUrl = SharedLink.urlFromIntent(intent)
-            if (sharedUrl != null) {
-                sharedNetworkUrlOnStart = sharedUrl
-            } else {
-                Toast.makeText(this, getString(R.string.share_no_link), Toast.LENGTH_SHORT).show()
-            }
         }
     }
 

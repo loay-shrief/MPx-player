@@ -52,13 +52,8 @@ class MpxApplication : Application() {
  * Theme.kt / MainActivity.
  */
 fun applyAppThemeNightMode(context: Context): Context {
-    val stored = context.getSharedPreferences("mpx_settings", Context.MODE_PRIVATE)
-        .getString("app_theme", "System")
-    val night = when (stored) {
-        "Dark", "Midnight", "Classic" -> Configuration.UI_MODE_NIGHT_YES
-        "Light" -> Configuration.UI_MODE_NIGHT_NO
-        else -> return context
-    }
+    // Black-only build: always apply night mode, whatever the stored value says.
+    val night = Configuration.UI_MODE_NIGHT_YES
     val config = Configuration()
     config.uiMode = night
     return context.createConfigurationContext(config)

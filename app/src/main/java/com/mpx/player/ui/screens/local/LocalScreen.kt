@@ -32,14 +32,11 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.mpx.player.R
 import com.mpx.player.domain.model.MediaFolder
-import com.mpx.player.network.ExtractedYouTubeMedia
 import com.mpx.player.playback.PlayableMedia
 import com.mpx.player.playback.PlaybackCoordinator
 import com.mpx.player.ui.ActivityResultHandler
-import com.mpx.player.ui.components.YouTubeQualityPickerDialog
 import com.mpx.player.ui.screens.local.components.LocalDialogs
 import com.mpx.player.ui.screens.local.components.LocalFolderContent
-import com.mpx.player.ui.screens.local.components.LocalOpenLinkDialog
 import com.mpx.player.ui.screens.local.components.LocalPaneState
 import com.mpx.player.ui.screens.local.components.LocalRootContent
 import com.mpx.player.ui.screens.local.components.LocalScreenBottomBarHost
@@ -125,8 +122,6 @@ fun LocalScreen(
     }
     var isRefreshing by remember { mutableStateOf(false) }
     var fabExpanded by remember { mutableStateOf(false) }
-    var showOpenLinkDialog by remember { mutableStateOf(false) }
-    var extractedYouTube by remember { mutableStateOf<ExtractedYouTubeMedia?>(null) }
 
     val openFileLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
@@ -270,7 +265,6 @@ fun LocalScreen(
                     )
                     onOpenPlayer()
                 },
-                onOpenLinkDialog = { showOpenLinkDialog = true },
                 onOpenRecentlyPlayed = {
                     if (!actions.playRecentlyPlayedGlobal()) {
                         scope.launch {
@@ -485,34 +479,7 @@ fun LocalScreen(
         }
     }
 
-    if (showOpenLinkDialog) {
-        LocalOpenLinkDialog(
-            playbackCoordinator = playbackCoordinator,
-            onDismiss = { showOpenLinkDialog = false },
-            onOpenPlayer = onOpenPlayer,
-            onShowYouTubeOptions = { extractedYouTube = it },
-        )
-    }
 
-    val ytMedia = extractedYouTube
-    if (ytMedia != null) {
-        YouTubeQualityPickerDialog(
-            media = ytMedia,
-            onSelectOption = { option ->
-                extractedYouTube = null
-                playbackCoordinator?.playResolvedStream(
-                    title = ytMedia.title,
-                    subtitle = ytMedia.uploaderName,
-                    videoUrl = option.videoUrl,
-                    audioUrl = option.audioUrl,
-                    isVideo = !option.isAudioOnly,
-                    durationMs = ytMedia.durationMs,
-                )
-                onOpenPlayer()
-            },
-            onDismiss = { extractedYouTube = null },
-        )
-    }
 
     LocalDialogs(
         showSortDialog = showSortDialog,

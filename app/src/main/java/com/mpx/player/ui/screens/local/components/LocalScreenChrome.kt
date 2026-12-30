@@ -159,7 +159,6 @@ internal fun LocalScreenFabHost(
     onCollapseFab: () -> Unit,
     lastPlayedVideo: PlaybackHistoryItem?,
     onQuickPlayFolder: () -> Unit,
-    onOpenLinkDialog: () -> Unit,
     onOpenRecentlyPlayed: () -> Unit,
     onOpenFilePicker: () -> Unit,
 ) {
@@ -213,14 +212,6 @@ internal fun LocalScreenFabHost(
                             horizontalAlignment = Alignment.End,
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            LocalFabMenuItem(
-                                label = stringResource(R.string.fab_open_link),
-                                icon = Icons.Filled.Link,
-                                onClick = {
-                                    onCollapseFab()
-                                    onOpenLinkDialog()
-                                },
-                            )
                             if (lastPlayedVideo != null) {
                                 LocalFabMenuItem(
                                     label = stringResource(R.string.fab_recently_played),

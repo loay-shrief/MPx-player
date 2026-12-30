@@ -29,7 +29,6 @@ import com.mpx.player.ui.screens.me.HistoryScreen
 import com.mpx.player.ui.screens.me.MeScreen
 import com.mpx.player.ui.screens.me.PlaylistsScreen
 import com.mpx.player.ui.screens.music.MusicScreen
-import com.mpx.player.ui.screens.network.NetworkScreen
 import com.mpx.player.ui.screens.settings.AdvancedSettingsScreen
 import com.mpx.player.ui.screens.settings.OverlaySettingsScreen
 import com.mpx.player.ui.screens.settings.SettingsScreen
@@ -96,8 +95,6 @@ internal fun MpxNavGraph(
     playbackCoordinator: PlaybackCoordinator,
     currentLanguage: String,
     appearanceCallbacks: MpxAppearanceCallbacks,
-    sharedNetworkUrl: String?,
-    onSharedNetworkUrlConsumed: (() -> Unit)?,
     onOpenPlayer: () -> Unit,
     onNavigateToTab: (String) -> Unit,
     onLocalSearchPageChanged: (Boolean) -> Unit,
@@ -136,15 +133,6 @@ internal fun MpxNavGraph(
                 )
             }
         }
-        composable(Screen.Network.route) {
-            Box(scaffoldRouteModifier) {
-                NetworkScreen(
-                    sharedUrl = sharedNetworkUrl,
-                    onSharedUrlConsumed = onSharedNetworkUrlConsumed,
-                    onOpenPlayer = onOpenPlayer,
-                )
-            }
-        }
         composable(Screen.Me.route) {
             Box(scaffoldRouteModifier) {
                 MeScreen(
@@ -155,7 +143,6 @@ internal fun MpxNavGraph(
                     onOpenAboutBeta = { navController.navigate(Screen.AboutBeta.route) },
                     onOpenHistory = { navController.navigate(Screen.History.route) },
                     onOpenPlaylists = { navController.navigate(Screen.Playlists.route) },
-                    onOpenNetwork = { onNavigateToTab(Screen.Network.route) },
                     playbackCoordinator = playbackCoordinator,
                     currentLanguage = currentLanguage,
                     onLanguageChanged = appearanceCallbacks.onLanguageChanged,

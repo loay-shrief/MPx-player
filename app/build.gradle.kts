@@ -58,6 +58,9 @@ android {
     compileSdk = 36
     // Installed platform package is android-36-ext19 (API 36 + extension level 19).
     compileSdkExtension = 19
+    // NDK is not used to compile anything here; AGP only needs its
+    // llvm-strip so libmpv/libav*.so ship stripped.
+    ndkVersion = "27.0.12077973"
 
     defaultConfig {
         applicationId = "com.mpx.player"
@@ -120,17 +123,6 @@ android {
         }
     }
 
-    signingConfigs {
-        create("slim") {
-            // Local keystore for the no-internet personal build. Paths and
-            // password come from the environment so the key stays out of git.
-            storeFile = file(System.getenv("MPX_KEYSTORE") ?: "mpx-release.jks")
-            storePassword = System.getenv("MPX_KEYSTORE_PASS") ?: ""
-            keyAlias = System.getenv("MPX_KEY_ALIAS") ?: "mpx"
-            keyPassword = System.getenv("MPX_KEYSTORE_PASS") ?: ""
-        }
-    }
-
     buildTypes {
         // Minified test build: R8 + resource shrinking, still signed with the
         // debug key, so no release key is needed. Produces per-ABI splits
@@ -147,7 +139,8 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
         release {
-            signingConfig = signingConfigs.getByName("slim")
+            // Unsigned on purpose: the slim build is signed outside Gradle
+            // (apksigner + the personal keystore), so no key enters git.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

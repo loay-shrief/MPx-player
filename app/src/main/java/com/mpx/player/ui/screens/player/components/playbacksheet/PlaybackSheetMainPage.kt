@@ -53,7 +53,6 @@ import com.mpx.player.R
 import com.mpx.player.domain.settings.AppSettings
 import com.mpx.player.domain.settings.PLAYER_DROPDOWN_ITEM_IDS
 import com.mpx.player.domain.settings.parseDropdownMainItems
-import com.mpx.player.network.LocalMediaServer
 import com.mpx.player.playback.AspectRatioMode
 import com.mpx.player.playback.PlaybackController
 import com.mpx.player.playback.PlaybackState
@@ -161,8 +160,6 @@ private fun PlaybackDropdownItemList(
     val isVideo = state.currentItem?.isVideo == true
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var lanCastUrl by remember { mutableStateOf(LocalMediaServer.currentStreamUrl) }
-    var showLanCastDialog by remember { mutableStateOf(false) }
 
     val selectedAudio = state.audioTracks.firstOrNull { it.isSelected }?.label
         ?: stringResource(R.string.player_state_off)
@@ -195,21 +192,6 @@ private fun PlaybackDropdownItemList(
                 hasFilters = hasFilters,
                 zoomActive = zoomActive,
                 isFavourite = isFavourite,
-                lanCastUrl = lanCastUrl,
-                onLanCastClick = {
-                    val media = state.currentItem ?: return@RenderDropdownItem
-                    val url = LocalMediaServer.currentStreamUrl ?: LocalMediaServer.start(context, media)
-                    if (url != null) {
-                        lanCastUrl = url
-                        showLanCastDialog = true
-                    } else {
-                        Toast.makeText(
-                            context,
-                            context.getString(R.string.player_lan_cast_unavailable),
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                    }
-                },
                 onPageChange = onPageChange,
                 playbackController = playbackController,
                 onToggleFavourite = onToggleFavourite,
@@ -236,63 +218,6 @@ private fun PlaybackDropdownItemList(
         }
     }
 
-    if (showLanCastDialog && lanCastUrl != null) {
-        val activeUrl = lanCastUrl!!
-        AlertDialog(
-            onDismissRequest = { showLanCastDialog = false },
-            title = { Text(stringResource(R.string.player_lan_cast_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = stringResource(R.string.player_lan_cast_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Text(
-                        text = activeUrl,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MpxTheme.colors.primary,
-                    )
-                }
-            },
-            confirmButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(
-                        onClick = {
-                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                            cm?.setPrimaryClip(ClipData.newPlainText("MPx Stream URL", activeUrl))
-                            Toast.makeText(context, context.getString(R.string.player_lan_cast_copied), Toast.LENGTH_SHORT).show()
-                        },
-                    ) {
-                        Text(stringResource(R.string.player_lan_cast_copy))
-                    }
-                    Button(
-                        onClick = {
-                            val intent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, activeUrl)
-                                putExtra(Intent.EXTRA_SUBJECT, state.currentItem?.title ?: "MPx Stream")
-                            }
-                            context.startActivity(Intent.createChooser(intent, context.getString(R.string.player_lan_cast_share)))
-                        },
-                    ) {
-                        Text(stringResource(R.string.player_lan_cast_share))
-                    }
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        LocalMediaServer.stop()
-                        lanCastUrl = null
-                        showLanCastDialog = false
-                    },
-                ) {
-                    Text(stringResource(R.string.player_lan_cast_stop))
-                }
-            },
-        )
-    }
 }
 
 @Composable
@@ -307,8 +232,6 @@ private fun RenderDropdownItem(
     hasFilters: Boolean,
     zoomActive: Boolean,
     isFavourite: Boolean,
-    lanCastUrl: String?,
-    onLanCastClick: () -> Unit,
     onPageChange: (PlaybackSheetPage?) -> Unit,
     playbackController: PlaybackController,
     onToggleFavourite: () -> Unit,
@@ -485,15 +408,6 @@ private fun RenderDropdownItem(
                 onAddToPlaylist()
             },
         )
-        "lan_cast" -> if (isLocalMedia) {
-            DropdownMenuRow(
-                icon = Icons.Filled.Cast,
-                title = stringResource(R.string.player_lan_cast_title),
-                value = if (lanCastUrl != null) "Live" else null,
-                active = lanCastUrl != null,
-                onClick = onLanCastClick,
-            )
-        }
         "media_info" -> DropdownMenuRow(
             icon = Icons.Filled.Info,
             title = stringResource(R.string.media_info_title),

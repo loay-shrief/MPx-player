@@ -343,11 +343,8 @@ fun MpxTheme(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val useDark = when (theme) {
-        "Light" -> false
-        "Dark", "Midnight", "Classic" -> true
-        else -> isSystemInDarkTheme()
-    }
+    // Black-only build: the light theme was removed, so every theme renders dark.
+    val useDark = true
     val surfaceDepth = parseSurfaceDepth(themeColor)
     val resolvedCornerStyle = parseCornerStyle(cornerStyle)
     val resolvedCardStyle = parseCardStyle(cardStyle)

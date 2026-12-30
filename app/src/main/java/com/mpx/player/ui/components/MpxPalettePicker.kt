@@ -59,11 +59,8 @@ fun MpxPalettePicker(
     amoledPureBlack: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    val useDark = when (appTheme) {
-        "Light" -> false
-        "Dark", "Midnight", "Classic" -> true
-        else -> isSystemInDarkTheme()
-    }
+    // Black-only build: previews always use the dark palette.
+    val useDark = true
     val visiblePalettes = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         MpxPalettes
     } else {

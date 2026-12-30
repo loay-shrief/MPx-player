@@ -97,7 +97,6 @@ fun MeScreen(
     onOpenAboutBeta: (() -> Unit)? = null,
     onOpenHistory: () -> Unit,
     onOpenPlaylists: () -> Unit,
-    @Suppress("UNUSED_PARAMETER") onOpenNetwork: (() -> Unit)? = null,
     playbackCoordinator: PlaybackCoordinator,
     currentLanguage: String = "system",
     onLanguageChanged: ((String) -> Unit)? = null,

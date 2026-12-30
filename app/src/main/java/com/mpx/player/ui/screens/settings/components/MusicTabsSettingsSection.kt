@@ -50,12 +50,6 @@ fun MainTabsSettingsSection(
         subtitle = lastActiveSub,
         onToggle = { onToggleMainTab("music", settings.showMusicTab) },
     )
-    TabToggleRow(
-        label = stringResource(R.string.nav_network),
-        checked = settings.showNetworkTab,
-        isLastVisible = isOnlyOneVisible && settings.showNetworkTab,
-        subtitle = lastActiveSub,
-        onToggle = { onToggleMainTab("network", settings.showNetworkTab) },
     )
     TabToggleRow(
         label = stringResource(R.string.nav_me),

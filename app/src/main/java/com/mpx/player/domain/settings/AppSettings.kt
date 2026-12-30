@@ -150,7 +150,6 @@ data class AppSettings(
     // Bottom navigation tabs (#539): power-user option to hide dock tabs; at least one must remain visible.
     val showLocalTab: Boolean = true,
     val showMusicTab: Boolean = true,
-    val showNetworkTab: Boolean = true,
     val showMeTab: Boolean = true,
     val lastTabRoute: String = "local", // Last dock tab (#157): the app reopens on it
     // Folder blacklist (#158, mpvEx parity): folder paths hidden from
@@ -287,14 +286,12 @@ data class AppSettings(
     val visibleMainTabsCount: Int
         get() = (if (showLocalTab) 1 else 0) +
                 (if (showMusicTab) 1 else 0) +
-                (if (showNetworkTab) 1 else 0) +
                 (if (showMeTab) 1 else 0)
 
     /** Returns true if the given main bottom-navigation [route] is visible. */
     fun isMainTabVisible(route: String): Boolean = when (route) {
         "local" -> showLocalTab
         "music" -> showMusicTab
-        "network" -> showNetworkTab
         "me" -> showMeTab
         else -> true
     }
@@ -316,12 +313,11 @@ data class AppSettings(
         val updated = when (route) {
             "local" -> copy(showLocalTab = enabled)
             "music" -> copy(showMusicTab = enabled)
-            "network" -> copy(showNetworkTab = enabled)
             "me" -> copy(showMeTab = enabled)
             else -> return this
         }
         return if (!enabled && updated.lastTabRoute == route) {
-            val fallbackRoute = listOf("local", "music", "network", "me")
+            val fallbackRoute = listOf("local", "music", "me")
                 .firstOrNull { updated.isMainTabVisible(it) }
                 ?: "local"
             updated.copy(lastTabRoute = fallbackRoute)

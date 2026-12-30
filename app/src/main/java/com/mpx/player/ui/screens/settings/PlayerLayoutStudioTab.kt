@@ -74,7 +74,6 @@ private val DROPDOWN_ITEM_LABELS = mapOf(
     "screenshot" to "Screenshot",
     "favourite" to "Favourite",
     "playlist" to "Add to Playlist",
-    "lan_cast" to "LAN Cast",
     "media_info" to "Media Info",
     "tutorial" to "Tutorial",
 )

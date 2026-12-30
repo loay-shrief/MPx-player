@@ -41,7 +41,6 @@ val PLAYER_DROPDOWN_ITEM_IDS: List<String> = listOf(
     "screenshot",
     "favourite",
     "playlist",
-    "lan_cast",
     "media_info",
     "tutorial",
 )

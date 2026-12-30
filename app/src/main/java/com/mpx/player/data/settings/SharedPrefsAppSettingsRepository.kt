@@ -155,7 +155,6 @@ class SharedPrefsAppSettingsRepository(context: Context) : AppSettingsRepository
             showMusicFoldersTab = folders,
             showLocalTab = localTab,
             showMusicTab = musicTab,
-            showNetworkTab = networkTab,
             showMeTab = meTab,
         lastTabRoute = prefs.getString("last_tab_route", "local") ?: "local",
             blacklistedFolders = prefs.getStringSet("blacklisted_folders", emptySet())?.toSet() ?: emptySet(),
@@ -329,7 +328,6 @@ class SharedPrefsAppSettingsRepository(context: Context) : AppSettingsRepository
             .putBoolean("show_music_folders_tab", settings.showMusicFoldersTab)
             .putBoolean("show_local_tab", settings.showLocalTab)
             .putBoolean("show_music_tab", settings.showMusicTab)
-            .putBoolean("show_network_tab", settings.showNetworkTab)
             .putBoolean("show_me_tab", settings.showMeTab)
             .putString("last_tab_route", settings.lastTabRoute)
             .putStringSet("blacklisted_folders", settings.blacklistedFolders)

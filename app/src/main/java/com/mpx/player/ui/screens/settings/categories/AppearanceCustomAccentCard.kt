@@ -85,8 +85,6 @@ internal fun AppearanceThemeModeSelector(
     Spacer(Modifier.height(10.dp))
 
     val modeOptions: List<Triple<String, String, ImageVector>> = listOf(
-        Triple("System", stringResource(R.string.theme_option_system), Icons.Filled.BrightnessAuto),
-        Triple("Light", stringResource(R.string.theme_option_light), Icons.Filled.LightMode),
         Triple("Dark", stringResource(R.string.theme_option_dark), Icons.Filled.DarkMode),
     )
     val containerRadius = (MpxTheme.appearance.pillCornerRadius + 6.dp).coerceAtLeast(10.dp)

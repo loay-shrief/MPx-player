@@ -1,0 +1,37 @@
+# Personal no-internet build of MPx Player.
+#
+# Builds the arm64 fdroid release APK with R8 on and the network layer
+# removed. The APK is unsigned (the release build type has no signing
+# config on purpose), so it is signed outside CI with the personal
+# keystore.
+name: Slim build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  slim:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-36 build-tools;36.0.0 ndk;27.0.12077973
+
+      - name: Build slim release APK
+        run: ./gradlew --no-daemon :app:assembleFdroidRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mpx-slim-unsigned
+          path: app/build/outputs/apk/fdroid/release/*.apk
+          retention-days: 7
