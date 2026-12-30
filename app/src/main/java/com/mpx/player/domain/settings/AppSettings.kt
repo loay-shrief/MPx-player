@@ -209,6 +209,10 @@ data class AppSettings(
     val hdrToneMapping: String = "auto", // auto, bt.2446a, hable, reinhard, clip
     val videoMirror: Boolean = false,
     val videoFlipVertical: Boolean = false,
+    // Last aspect mode chosen in the player, applied when the next video starts.
+    val defaultAspectRatio: String = "FIT",
+    // User video-enhancement presets, serialized by VideoPresets.
+    val videoPresets: String = "",
     val matchDisplayRefreshRate: Boolean = false,
     // Tier 3: Ambient mode glow behind letterbox bars
     val ambientModeEnabled: Boolean = false,

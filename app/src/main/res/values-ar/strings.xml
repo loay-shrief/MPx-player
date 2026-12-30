@@ -177,6 +177,12 @@
     <string name="aspect_fit">ملاءمة</string>
     <string name="aspect_fill">ملء</string>
     <string name="aspect_zoom">تكبير</string>
+    <string name="aspect_stretch">تمديد</string>
+    <string name="video_presets_title">إعدادات جاهزة</string>
+    <string name="video_presets_save">حفظ الإعدادات الحالية كإعداد جاهز</string>
+    <string name="video_presets_name_hint">اسم الإعداد</string>
+    <string name="video_presets_delete">حذف الإعداد</string>
+    <string name="video_presets_delete_confirm">حذف الإعداد \"%1$s\"؟</string>
     <string name="aspect_16_9">16:9</string>
     <string name="aspect_4_3">4:3</string>
     <string name="aspect_original">100%</string>

@@ -218,6 +218,13 @@ class PlaybackCoordinator(
 
     override fun applyPlaybackTweaks(settings: AppSettings) {
         engine.applyPlaybackTweaks(settings)
+        // The aspect mode is remembered across sessions, so applying settings
+        // (player open, settings change) also restores the stored mode.
+        val storedAspect = AspectRatioMode.fromKey(settings.defaultAspectRatio)
+        if (_playbackState.value.aspectRatio != storedAspect) {
+            _playbackState.update { it.copy(aspectRatio = storedAspect) }
+        }
+        engine.setAspectRatio(storedAspect)
     }
 
     override fun setSubtitleMarginY(margin: Int) {
@@ -325,6 +332,11 @@ class PlaybackCoordinator(
     override fun setAspectRatio(mode: AspectRatioMode) {
         _playbackState.update { it.copy(aspectRatio = mode) }
         engine.setAspectRatio(mode)
+        // Remembered globally: the next video starts in the mode last chosen.
+        val stored = settingsRepository.load()
+        if (!stored.defaultAspectRatio.equals(mode.name, ignoreCase = true)) {
+            settingsRepository.save(stored.copy(defaultAspectRatio = mode.name))
+        }
     }
 
     override fun setDecoderMode(mode: DecoderMode) {

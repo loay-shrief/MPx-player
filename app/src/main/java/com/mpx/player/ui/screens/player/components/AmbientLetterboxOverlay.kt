@@ -40,7 +40,12 @@ fun AmbientLetterboxOverlay(
     modifier: Modifier = Modifier,
 ) {
     if (item == null || !item.isVideo || videoWidth <= 0 || videoHeight <= 0) return
-    if (aspectRatioMode == AspectRatioMode.FILL || aspectRatioMode == AspectRatioMode.ZOOM) return
+    if (aspectRatioMode == AspectRatioMode.FILL ||
+        aspectRatioMode == AspectRatioMode.ZOOM ||
+        aspectRatioMode == AspectRatioMode.STRETCH
+    ) {
+        return
+    }
 
     val context = LocalContext.current
     val fallbackAccent = MpxTheme.colors.primary

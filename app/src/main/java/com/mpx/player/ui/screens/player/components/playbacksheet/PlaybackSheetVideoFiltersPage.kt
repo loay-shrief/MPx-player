@@ -52,6 +52,15 @@ internal fun PlaybackSheetVideoFiltersPage(
     Column(modifier = Modifier.fillMaxWidth()) {
         Spacer(Modifier.height(10.dp))
 
+        VideoPresetsSection(
+            currentSettings = currentSettings,
+            onSettingsChanged = onSettingsChanged,
+        )
+
+        Spacer(Modifier.height(10.dp))
+        HorizontalDivider(color = MpxTheme.colors.borderSubtle, thickness = MpxHairline)
+        Spacer(Modifier.height(10.dp))
+
         VideoEqSliderRow(
             label = stringResource(R.string.video_filter_brightness),
             value = currentSettings.videoBrightness,

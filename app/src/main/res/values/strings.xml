@@ -255,6 +255,7 @@
     <string name="aspect_fit">FIT</string>
     <string name="aspect_fill">FILL</string>
     <string name="aspect_zoom">ZOOM</string>
+    <string name="aspect_stretch">STRETCH</string>
     <string name="aspect_16_9">16:9</string>
     <string name="aspect_4_3">4:3</string>
     <string name="aspect_original">100%</string>
@@ -1334,6 +1335,11 @@
     <string name="video_filter_flip_vertical">Flip vertically</string>
     <string name="video_filter_ambient_mode">Ambient glow behind letterbox</string>
     <string name="video_filter_reset">Reset All</string>
+    <string name="video_presets_title">Presets</string>
+    <string name="video_presets_save">Save current settings as a preset</string>
+    <string name="video_presets_name_hint">Preset name</string>
+    <string name="video_presets_delete">Delete preset</string>
+    <string name="video_presets_delete_confirm">Delete the preset \"%1$s\"?</string>
     <string name="video_filter_tab_color">Color EQ</string>
     <string name="video_filter_tab_filters">Filters</string>
     <string name="video_enhancement_section_color">Color &amp; tone</string>

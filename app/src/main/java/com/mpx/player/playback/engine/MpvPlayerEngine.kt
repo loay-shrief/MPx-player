@@ -375,6 +375,8 @@ class MpvPlayerEngine internal constructor(
             port.setPropertyString("video-aspect-override", profile.aspectOverride)
             port.setPropertyDouble("panscan", profile.panscan)
             port.setPropertyString("video-unscaled", profile.videoUnscaled)
+            // Every mode sets this explicitly, so leaving STRETCH restores scaling.
+            port.setPropertyString("keepaspect", profile.keepAspect)
             profile.videoZoomLinear?.let { zoom ->
                 setRuntimeProperty("video-zoom", MpvEngineConfig.mpvVideoZoom(zoom).toString())
             }
@@ -583,12 +585,15 @@ class MpvPlayerEngine internal constructor(
         val panscan: Double,
         val videoUnscaled: String,
         val videoZoomLinear: Float? = null,
+        // mpv keepaspect: "no" stretches the picture to the screen.
+        val keepAspect: String = "yes",
     )
 
     private fun aspectRatioProfileFor(mode: AspectRatioMode): AspectRatioProfile = when (mode) {
         AspectRatioMode.FIT -> AspectRatioProfile(aspectOverride = "no", panscan = 0.0, videoUnscaled = "no")
         AspectRatioMode.FILL -> AspectRatioProfile(aspectOverride = "no", panscan = 1.0, videoUnscaled = "no")
         AspectRatioMode.ZOOM -> AspectRatioProfile(aspectOverride = "no", panscan = 1.0, videoUnscaled = "no", videoZoomLinear = 2.0f)
+        AspectRatioMode.STRETCH -> AspectRatioProfile(aspectOverride = "no", panscan = 0.0, videoUnscaled = "no", keepAspect = "no")
         AspectRatioMode.SIXTEEN_NINE -> AspectRatioProfile(aspectOverride = "16:9", panscan = 0.0, videoUnscaled = "no")
         AspectRatioMode.FOUR_THREE -> AspectRatioProfile(aspectOverride = "4:3", panscan = 0.0, videoUnscaled = "no")
         AspectRatioMode.ORIGINAL -> AspectRatioProfile(aspectOverride = "no", panscan = 0.0, videoUnscaled = "yes")

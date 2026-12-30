@@ -189,6 +189,8 @@ class SharedPrefsAppSettingsRepository(context: Context) : AppSettingsRepository
             videoGamma = prefs.getInt("video_gamma", 0).coerceIn(-100, 100),
             videoDeband = prefs.getBoolean("video_deband", false),
             hdrToneMapping = prefs.getString("hdr_tone_mapping", "auto") ?: "auto",
+            defaultAspectRatio = prefs.getString("default_aspect_ratio", "FIT") ?: "FIT",
+            videoPresets = prefs.getString("video_presets", "") ?: "",
             videoMirror = prefs.getBoolean("video_mirror", false),
             videoFlipVertical = prefs.getBoolean("video_flip_vertical", false),
             matchDisplayRefreshRate = prefs.getBoolean("match_display_refresh_rate", false),
@@ -362,6 +364,8 @@ class SharedPrefsAppSettingsRepository(context: Context) : AppSettingsRepository
             .putInt("video_gamma", settings.videoGamma.coerceIn(-100, 100))
             .putBoolean("video_deband", settings.videoDeband)
             .putString("hdr_tone_mapping", settings.hdrToneMapping)
+            .putString("default_aspect_ratio", settings.defaultAspectRatio)
+            .putString("video_presets", settings.videoPresets)
             .putBoolean("video_mirror", settings.videoMirror)
             .putBoolean("video_flip_vertical", settings.videoFlipVertical)
             .putBoolean("match_display_refresh_rate", settings.matchDisplayRefreshRate)

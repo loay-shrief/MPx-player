@@ -42,9 +42,17 @@ enum class AspectRatioMode(val label: String, val labelRes: Int) {
     FIT("FIT", R.string.aspect_fit),
     FILL("FILL", R.string.aspect_fill),
     ZOOM("ZOOM", R.string.aspect_zoom),
+    // Fills the screen without keeping the source aspect: mpv keepaspect=no.
+    STRETCH("STRETCH", R.string.aspect_stretch),
     SIXTEEN_NINE("16:9", R.string.aspect_16_9),
     FOUR_THREE("4:3", R.string.aspect_4_3),
-    ORIGINAL("100%", R.string.aspect_original),
+    ORIGINAL("100%", R.string.aspect_original);
+
+    companion object {
+        /** Resolves a stored mode name, falling back to [FIT] for anything unknown. */
+        fun fromKey(key: String?): AspectRatioMode =
+            entries.firstOrNull { it.name.equals(key, ignoreCase = true) } ?: FIT
+    }
 }
 
 data class ExternalSubtitle(
