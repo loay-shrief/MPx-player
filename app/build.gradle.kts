@@ -113,10 +113,21 @@ android {
         abi {
             isEnable = true
             reset()
-            include("arm64-v8a", "armeabi-v7a")
+            include("arm64-v8a")
             // No universal (fat) APK: each split carries only its own .so files.
             // armeabi-v7a is NOT dropped — it ships as its own split APK.
             isUniversalApk = false
+        }
+    }
+
+    signingConfigs {
+        create("slim") {
+            // Local keystore for the no-internet personal build. Paths and
+            // password come from the environment so the key stays out of git.
+            storeFile = file(System.getenv("MPX_KEYSTORE") ?: "mpx-release.jks")
+            storePassword = System.getenv("MPX_KEYSTORE_PASS") ?: ""
+            keyAlias = System.getenv("MPX_KEY_ALIAS") ?: "mpx"
+            keyPassword = System.getenv("MPX_KEYSTORE_PASS") ?: ""
         }
     }
 
@@ -136,6 +147,7 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
         release {
+            signingConfig = signingConfigs.getByName("slim")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -223,9 +235,7 @@ dependencies {
     }
     // Haze 2.0 visual effects (M2.5 UI revolution)
     implementation(libs.haze)
-    // NewPipeExtractor for direct YouTube stream extraction (F-Droid friendly, pure JVM)
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
-    implementation("com.github.teamnewpipe:NewPipeExtractor:v0.27.1")
     // Data layer dependency (Room persistence)
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
